@@ -86,7 +86,7 @@ def run_refutation_suite(
                 est.X_encoded, T_placebo, n_splits=2, random_state=random_state + p_idx
             )
             p_ate, _, _, _, _ = _cross_fitted_aipw(
-                est.X_encoded, T_placebo, Y, e_placebo, n_splits=2, random_state=random_state + p_idx
+                est.X_encoded, T_placebo, Y, e_placebo, n_splits=2, max_iter=50, random_state=random_state + p_idx
             )
             placebo_vals.append(p_ate)
         placebo_ate = float(np.mean(placebo_vals))
@@ -96,7 +96,7 @@ def run_refutation_suite(
         X_plus_noise = np.hstack([est.X_encoded, noise_col])
         e_noise = _fit_propensity_scores(X_plus_noise, T, n_splits=3, random_state=random_state)
         ate_noise, _, _, _, _ = _cross_fitted_aipw(
-            X_plus_noise, T, Y, e_noise, n_splits=3, random_state=random_state
+            X_plus_noise, T, Y, e_noise, n_splits=3, max_iter=60, random_state=random_state
         )
         random_conf_delta = abs(ate_noise - est.aipw_ate)
     else:

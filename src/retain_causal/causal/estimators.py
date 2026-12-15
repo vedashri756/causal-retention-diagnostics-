@@ -131,6 +131,7 @@ def _cross_fitted_aipw(
     Y: np.ndarray,
     e_hat: np.ndarray,
     n_splits: int = 5,
+    max_iter: int = 100,
     random_state: int = 42,
 ) -> tuple[float, float, float, float, np.ndarray]:
     """5-fold cross-fitted Augmented Inverse Probability Weighting (Doubly Robust) ATE."""
@@ -144,14 +145,14 @@ def _cross_fitted_aipw(
 
         m1 = HistGradientBoostingClassifier(
             max_depth=4,
-            max_iter=120,
+            max_iter=max_iter,
             learning_rate=0.06,
             min_samples_leaf=25,
             random_state=random_state,
         )
         m0 = HistGradientBoostingClassifier(
             max_depth=4,
-            max_iter=120,
+            max_iter=max_iter,
             learning_rate=0.06,
             min_samples_leaf=25,
             random_state=random_state,

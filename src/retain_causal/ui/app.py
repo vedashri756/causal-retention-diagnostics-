@@ -18,7 +18,7 @@ st.set_page_config(
 )
 
 
-@st.cache_data(show_spinner="Running cross-fitted causal estimators & refutation suite...")
+@st.cache_data(show_spinner=False)
 def _cached_builtin_analysis(scenario: str, n_users: int, run_refutations: bool):
     return analyze_builtin_scenario(
         scenario=scenario,
@@ -34,6 +34,11 @@ def main() -> None:
         "using Markov funnel graphs, Propensity Score Matching, IPW, 5-fold Cross-Fitted AIPW, and refutation checks."
     )
 
+    up_cohort = None
+    up_events = None
+    selected = "saas_study_app"
+    n_users = 4000
+
     with st.sidebar:
         st.header("Diagnostic Data Source")
         mode = st.radio("Mode", ["Built-in Product Scenario", "Upload Custom Cohort & Events CSV"])
@@ -48,7 +53,6 @@ def main() -> None:
             st.info(SCENARIO_CONFIGS[selected]["description"])
             n_users = st.slider("Sample Size (Users)", 1500, 8000, 4000, step=500)
             run_ref = st.checkbox("Run Placebo & Confounder Refutation Tests", value=True)
-            resp, gen_data, love_data = _cached_builtin_analysis(selected, n_users, run_ref)
         else:
             sample_gen = generate_scenario_data("saas_study_app", n_users=1500)
             st.download_button(
@@ -67,31 +71,35 @@ def main() -> None:
             up_events = st.file_uploader("Upload Funnel Events CSV", type=["csv"])
             run_ref = st.checkbox("Run Placebo & Confounder Refutation Tests", value=True)
 
-            if up_cohort is not None and up_events is not None:
-                c_df = pd.read_csv(up_cohort)
-                e_df = validate_events_df(pd.read_csv(up_events))
-                spec = SCENARIO_CONFIGS["saas_study_app"]
-                t_cols = list(spec["treatments"].keys())
-                c_df = validate_cohort_df(
-                    c_df,
-                    outcome_col=spec["outcome_name"],
-                    treatment_cols=t_cols,
-                    confounder_cols=["intent_score", "sessions_day1", "onboarding_seconds"],
-                )
-                resp, love_data = run_diagnostic_for_data(
-                    scenario_key="custom_upload",
-                    display_name="Custom Uploaded Cohort",
-                    outcome_col=spec["outcome_name"],
-                    outcome_label="Target Outcome",
-                    funnel_steps=spec["funnel_steps"],
-                    treatments_meta={k: v["label"] for k, v in spec["treatments"].items()},
-                    cohort_df=c_df,
-                    events_df=e_df,
-                    run_refutations=run_ref,
-                )
-            else:
-                st.caption("Showing sample SaaS preview until both CSVs are uploaded.")
-                resp, gen_data, love_data = _cached_builtin_analysis("saas_study_app", 3000, run_ref)
+    # Run heavy causal estimation in the main container (never inside the narrow sidebar)
+    with st.spinner("Running cross-fitted causal estimators & refutation suite..."):
+        if mode == "Built-in Product Scenario":
+            resp, gen_data, love_data = _cached_builtin_analysis(selected, n_users, run_ref)
+        elif up_cohort is not None and up_events is not None:
+            c_df = pd.read_csv(up_cohort)
+            e_df = validate_events_df(pd.read_csv(up_events))
+            spec = SCENARIO_CONFIGS["saas_study_app"]
+            t_cols = list(spec["treatments"].keys())
+            c_df = validate_cohort_df(
+                c_df,
+                outcome_col=spec["outcome_name"],
+                treatment_cols=t_cols,
+                confounder_cols=["intent_score", "sessions_day1", "onboarding_seconds"],
+            )
+            resp, love_data = run_diagnostic_for_data(
+                scenario_key="custom_upload",
+                display_name="Custom Uploaded Cohort",
+                outcome_col=spec["outcome_name"],
+                outcome_label="Target Outcome",
+                funnel_steps=spec["funnel_steps"],
+                treatments_meta={k: v["label"] for k, v in spec["treatments"].items()},
+                cohort_df=c_df,
+                events_df=e_df,
+                run_refutations=run_ref,
+            )
+        else:
+            st.info("Showing sample SaaS preview until both CSVs are uploaded.")
+            resp, gen_data, love_data = _cached_builtin_analysis("saas_study_app", 3000, run_ref)
 
     # Top KPI summary
     worst_step = max(resp.funnel_steps[1:], key=lambda s: s.drop_off_rate)
