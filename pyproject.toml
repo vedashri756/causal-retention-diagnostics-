@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "retain-causal"
 version = "0.1.0"
-description = "RetainCausal: Funnel drop-off & causal retention diagnostic engine separating true product lift from selection bias."
+description = "Causal Retention Diagnostics: Funnel drop-off & causal inference platform separating true product lift from selection bias."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -21,6 +21,7 @@ dependencies = [
     "streamlit>=1.35,<2.0",
     "plotly>=5.20,<7.0",
     "httpx>=0.27,<1.0",
+    "joblib>=1.3,<2.0",
 ]
 
 [project.optional-dependencies]

@@ -11,6 +11,7 @@ SRC_DIR = Path(__file__).resolve().parents[1] / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
+import joblib
 import numpy as np
 
 from retain_causal.config import ARTIFACTS_DIR, SCENARIO_CONFIGS
@@ -22,9 +23,11 @@ def main() -> None:
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
 
     all_rows = []
+    precomputed = {}
     for scenario_key in SCENARIO_CONFIGS:
         print(f"\n=== Scenario: {SCENARIO_CONFIGS[scenario_key]['display_name']} ===")
-        resp, _, _ = analyze_builtin_scenario(scenario=scenario_key, n_users=4500, run_refutations=True)
+        resp, _, love_data = analyze_builtin_scenario(scenario=scenario_key, n_users=4000, run_refutations=True)
+        precomputed[(scenario_key, 4000, True)] = (resp, love_data)
         print(f"Users: {resp.n_users} | Outcome Rate: {resp.overall_outcome_rate:.2%}")
         print(
             f"{'Feature':<34} | {'True':>7} | {'Naive':>7} | {'PSM':>7} | {'IPW':>7} | {'AIPW':>7} | {'SMD->':>7} | {'Placebo':>7} | {'Verdict'}"
@@ -70,6 +73,7 @@ def main() -> None:
         "results": all_rows,
     }
     (ARTIFACTS_DIR / "benchmarks.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    joblib.dump(precomputed, ARTIFACTS_DIR / "precomputed_scenarios.joblib")
 
     print("\n" + "=" * 72)
     print(f"ATE Recovery MAE across {len(all_rows)} treatments:")

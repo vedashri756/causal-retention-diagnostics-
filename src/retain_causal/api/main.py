@@ -12,7 +12,7 @@ from retain_causal.data.schema import AnalyzeResponse, AnalyzeScenarioRequest
 from retain_causal.pipeline import analyze_builtin_scenario
 
 app = FastAPI(
-    title="RetainCausal — Causal Funnel & Retention Diagnostic API",
+    title="Causal Retention Diagnostics API",
     version="0.1.0",
     description=(
         "Product analytics causal inference API combining Markov funnel diagnostics "

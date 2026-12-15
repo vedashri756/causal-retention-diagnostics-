@@ -1,9 +1,9 @@
-# RetainCausal — Causal Funnel & Retention Diagnostic Tool
+# Causal Retention Diagnostics
 
-A product analytics & causal inference diagnostic engine for small apps, e-commerce shops, and student organizations—built as a spin-off of big-tech experimentation platforms to answer **"Why did users drop off, and which product changes actually *cause* retention vs. correlation?"**
+A product analytics & causal inference diagnostic platform for web apps, e-commerce funnels, and organizations—built to answer **"Why did users drop off, and which product changes actually *cause* retention vs. correlation?"**
 
 ## Why This Exists
-Small teams rarely have traffic for clean randomized A/B tests on every feature. Naive analytics (*"users who turned on Dark Mode retained 19% higher!"*) routinely confuse **selection bias** (high-intent power users adopt optional settings) with **causal product lift**. RetainCausal separates true causal drivers from confounding noise.
+Small teams rarely have traffic for clean randomized A/B tests on every feature. Naive analytics (*"users who turned on Dark Mode retained 19% higher!"*) routinely confuse **selection bias** (high-intent power users adopt optional settings) with **causal product lift**. Causal Retention Diagnostics separates true causal drivers from confounding noise.
 
 ## Key Capabilities
 - **Funnel Drop-Off & Markov Transition Graph (`funnel/transitions.py`)**: Reconstructs ordered user paths from timestamped clickstream logs to compute step conversion rates, drop-off bottlenecks, and absorbing `drop_off` transition probabilities.
@@ -17,7 +17,7 @@ Small teams rarely have traffic for clean randomized A/B tests on every feature.
   - **Positivity / Propensity Overlap Check**
   - **Placebo Treatment Permutation Test** & **Random Common Cause Test**
   - **VanderWeele E-Value Sensitivity Bound**
-- **Benchmarked Against Known Ground Truth**: Reduces ATE recovery MAE by **88%** compared to naive correlation (`0.0959 -> 0.0115`) across 11 treatments in 3 product scenarios. See [BENCHMARKS.md](BENCHMARKS.md).
+- **Benchmarked Against Known Ground Truth**: Reduces ATE recovery MAE by **89.4%** compared to naive correlation (`0.0969 -> 0.0103`) across 11 treatments in 3 product scenarios. See [BENCHMARKS.md](BENCHMARKS.md).
 - **FastAPI + Streamlit UI**: REST endpoints (`/health`, `/scenarios`, `/analyze`, `/benchmarks`) and an interactive Streamlit dashboard supporting built-in scenarios or custom CSV cohort/event uploads.
 
 ## Project Structure
